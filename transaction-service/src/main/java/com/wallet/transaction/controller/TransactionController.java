@@ -1,3 +1,4 @@
+
 package com.wallet.transaction.controller;
 
 import com.wallet.transaction.entity.Transaction;
@@ -39,6 +40,19 @@ public class TransactionController {
 
         return ResponseEntity.ok(
                 transactionService.getTransaction(transactionId)
+        );
+    }
+
+    @PutMapping("/{transactionId}/status")
+    public ResponseEntity<Transaction> updateTransactionStatus(
+            @PathVariable Long transactionId,
+            @RequestParam String status) {
+
+        return ResponseEntity.ok(
+                transactionService.updateTransactionStatus(
+                        transactionId,
+                        status
+                )
         );
     }
 }

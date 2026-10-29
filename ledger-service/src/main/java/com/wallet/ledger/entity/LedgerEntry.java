@@ -1,26 +1,43 @@
+
 package com.wallet.ledger.entity;
 
 import jakarta.persistence.*;
-
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "ledger_entries")
+@Table(
+    name = "ledger_entries",
+    uniqueConstraints = {
+        @UniqueConstraint(
+            name = "uk_transaction_user_type",
+            columnNames = {
+                "transaction_id",
+                "user_id",
+                "entry_type"
+            }
+        )
+    }
+)
 public class LedgerEntry {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(name = "transaction_id", nullable = false)
     private Long transactionId;
 
+    @Column(name = "user_id", nullable = false)
     private Long userId;
 
+    @Column(name = "entry_type", nullable = false)
     private String entryType;
 
+    @Column(nullable = false, precision = 19, scale = 2)
     private BigDecimal amount;
 
+    @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
 
     public LedgerEntry() {

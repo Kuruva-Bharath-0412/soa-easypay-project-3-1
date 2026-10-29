@@ -1,3 +1,4 @@
+
 package com.wallet.ledger.service;
 
 import com.wallet.ledger.entity.LedgerEntry;
@@ -24,8 +25,30 @@ public class LedgerService {
             String entryType,
             BigDecimal amount) {
 
-        LedgerEntry entry = new LedgerEntry();
+        if (transactionId == null || userId == null) {
+            throw new IllegalArgumentException(
+                    "Transaction ID and user ID are required");
+        }
 
+        if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new IllegalArgumentException(
+                    "Amount must be greater than zero");
+        }
+
+        if (!"DEBIT".equals(entryType) && !"CREDIT".equals(entryType)) {
+            throw new IllegalArgumentException(
+                    "Entry type must be DEBIT or CREDIT");
+        }
+
+        if (ledgerRepository
+                .findByTransactionIdAndUserIdAndEntryType(
+                        transactionId, userId, entryType)
+                .isPresent()) {
+            throw new IllegalStateException(
+                    "Ledger entry already exists for this transaction");
+        }
+
+        LedgerEntry entry = new LedgerEntry();
         entry.setTransactionId(transactionId);
         entry.setUserId(userId);
         entry.setEntryType(entryType);
@@ -36,12 +59,10 @@ public class LedgerService {
     }
 
     public List<LedgerEntry> getUserLedger(Long userId) {
-
         return ledgerRepository.findByUserId(userId);
     }
 
     public List<LedgerEntry> getTransactionLedger(Long transactionId) {
-
         return ledgerRepository.findByTransactionId(transactionId);
     }
 }

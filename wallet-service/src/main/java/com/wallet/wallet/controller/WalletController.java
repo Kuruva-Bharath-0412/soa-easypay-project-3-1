@@ -1,9 +1,12 @@
+
 package com.wallet.wallet.controller;
 
 import com.wallet.wallet.entity.Wallet;
 import com.wallet.wallet.service.WalletService;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
@@ -18,48 +21,68 @@ public class WalletController {
         this.walletService = walletService;
     }
 
-    @PostMapping("/create/{userId}")
+    private Long getAuthenticatedUserId(Jwt jwt) {
+        Number userId = jwt.getClaim("userId");
+
+        if (userId == null) {
+            throw new IllegalStateException(
+                "User ID missing from JWT. Please log in again."
+            );
+        }
+
+        return userId.longValue();
+    }
+
+    @PostMapping("/create")
     public ResponseEntity<Wallet> createWallet(
-            @PathVariable Long userId) {
+            @AuthenticationPrincipal Jwt jwt) {
+
+        Long userId = getAuthenticatedUserId(jwt);
 
         return ResponseEntity.ok(
-                walletService.createWallet(userId)
+            walletService.createWallet(userId)
         );
     }
 
-    @GetMapping("/{userId}")
-    public ResponseEntity<Wallet> getWallet(
-            @PathVariable Long userId) {
+    @GetMapping("/me")
+    public ResponseEntity<Wallet> getMyWallet(
+            @AuthenticationPrincipal Jwt jwt) {
+
+        Long userId = getAuthenticatedUserId(jwt);
 
         return ResponseEntity.ok(
-                walletService.getWallet(userId)
+            walletService.getWallet(userId)
         );
     }
 
-    @PostMapping("/{userId}/add-money")
+    @PostMapping("/add-money")
     public ResponseEntity<Wallet> addMoney(
-            @PathVariable Long userId,
+            @AuthenticationPrincipal Jwt jwt,
             @RequestParam BigDecimal amount) {
 
+        Long userId = getAuthenticatedUserId(jwt);
+
         return ResponseEntity.ok(
-                walletService.addMoney(userId, amount)
+            walletService.addMoney(userId, amount)
         );
     }
 
     @PostMapping("/transfer")
     public ResponseEntity<String> transferMoney(
-            @RequestParam Long senderId,
+            @AuthenticationPrincipal Jwt jwt,
             @RequestParam Long receiverId,
             @RequestParam BigDecimal amount) {
 
+        Long senderId = getAuthenticatedUserId(jwt);
+
         walletService.transferMoney(
-                senderId,
-                receiverId,
-                amount
+            senderId,
+            receiverId,
+            amount
         );
 
         return ResponseEntity.ok(
-                "Money transferred successfully"
+            "Money transferred successfully"
         );
     }
 }
