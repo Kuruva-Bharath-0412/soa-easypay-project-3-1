@@ -2,6 +2,7 @@
 package com.wallet.transaction.service;
 
 import com.wallet.transaction.entity.Transaction;
+import java.util.List;
 import com.wallet.transaction.repository.TransactionRepository;
 
 import org.springframework.stereotype.Service;
@@ -54,6 +55,24 @@ public class TransactionService {
                         )
                 );
     }
+    
+
+    // View all transactions of a particular user
+    public List<Transaction> getUserTransactionHistory(Long userId) {
+
+        if (userId == null) {
+            throw new IllegalArgumentException(
+                    "User ID is required"
+            );
+        }
+
+        return transactionRepository
+                .findBySenderIdOrReceiverIdOrderByCreatedAtDesc(
+                        userId,
+                        userId
+                );
+    }
+
 
     // Update a transaction's status
     @Transactional
